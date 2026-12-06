@@ -9,13 +9,7 @@ const manifest = JSON.parse(
 const pkg = JSON.parse(
   readFileSync(fileURLToPath(new URL('../package.json', import.meta.url)), 'utf8')
 )
-const marketplace = JSON.parse(
-  readFileSync(fileURLToPath(new URL('../orca-marketplace.json', import.meta.url)), 'utf8')
-)
 
-const marketplaceEntry = marketplace.plugins.find(
-  (plugin) => plugin.id === `${marketplace.owner}.${manifest.id}`
-)
 test('the manifest entry point exists in the committed plugin tree', () => {
   assert.ok(
     existsSync(fileURLToPath(new URL(`../${manifest.main}`, import.meta.url))),
@@ -41,12 +35,7 @@ test('no keybindings are contributed', () => {
   assert.deepEqual(manifest.contributes.keybindings ?? [], [])
 })
 
-test('marketplace pins this repository to the committed v2 snapshot', () => {
-  assert.ok(marketplaceEntry, `no marketplace entry for ${manifest.id}`)
-  assert.equal(marketplaceEntry.source.kind, 'git')
-  assert.equal(marketplaceEntry.source.url, `${manifest.repository}.git`)
-  assert.equal(marketplaceEntry.source.ref, '50f63055ef98b062b18e3a9560997d5b90122ff9')
-})
+
 
 test('package and plugin manifest versions agree', () => {
   assert.equal(pkg.version, manifest.version)
@@ -68,6 +57,21 @@ test('the shipped plugin has no runtime dependencies', async () => {
     const specifiers = [...source.matchAll(/(?:\bfrom|\bimport\s*\(?|\)\s*\()\s*['"]([^'"]+)['"]/g)].map((match) => match[1])
     for (const specifier of specifiers) {
       assert.match(specifier, /^(?:node:|\.\.?\/)/, `${file} imports ${specifier}`)
+    }
+  }
+})
+
+test('built-in artwork is served from this repository or from Orca itself', async () => {
+  const { DEFAULT_AGENT_IMAGE_SOURCES } = await import('../dist/lib/agent-identity.mjs')
+  const { DEFAULT_LARGE_IMAGE } = await import('../dist/lib/presence-model.mjs')
+  const own = manifest.repository.replace('https://github.com/', 'https://raw.githubusercontent.com/') + '/main/'
+  const orca = 'https://raw.githubusercontent.com/stablyai/orca/main/'
+  for (const url of [DEFAULT_LARGE_IMAGE, ...Object.values(DEFAULT_AGENT_IMAGE_SOURCES)]) {
+    if (url.startsWith(own)) {
+      const file = fileURLToPath(new URL(`../${url.slice(own.length)}`, import.meta.url))
+      assert.ok(existsSync(file), `${url} points at a file this repository does not have`)
+    } else {
+      assert.ok(url.startsWith(orca), `${url} is served from neither this repository nor stablyai/orca`)
     }
   }
 })

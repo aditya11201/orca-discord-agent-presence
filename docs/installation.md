@@ -4,13 +4,13 @@
 
 ## Choose an installation source
 
-| Source | Version | Manifest | Notes |
-| --- | --- | --- | --- |
-| `50f63055ef98b062b18e3a9560997d5b90122ff9` | 0.2.0 | v2 | Recommended pinned development snapshot |
-| `main` | 0.2.0 | v2 | Development source; includes newer functionality |
-| `v0.2.0` | 0.2.0 | v1 | Legacy upstream identity; not the recommended target |
+| Source | Notes |
+| --- | --- |
+| Newest `vX.Y.Z` tag (default) | `orca plugin install aditya11201/orca-discord-agent-presence` |
+| `main` | Development source |
 
-No GitHub release is currently published for this repository. Do not infer identical behavior from the shared version number. See the [comparison](https://github.com/aditya11201/orca-discord-presence/compare/50f63055ef98b062b18e3a9560997d5b90122ff9...main).
+Versions restart at 0.1.0 in this repository. Earlier releases live in the archived
+[aditya11201/orca-discord-presence](https://github.com/aditya11201/orca-discord-presence).
 
 ## Install and verify
 
@@ -36,4 +36,4 @@ See [Contributing](../CONTRIBUTING.md) for building and loading a local checkout
 
 ## Catalog status
 
-The repository includes a legacy [marketplace index](../orca-marketplace.json) pinned to the same commit. It is not evidence of a public marketplace listing. Current upstream authoring docs describe `orca-catalog.json` with versioned releases and content hashes. This repository does not yet provide that catalog; see [release management](releasing.md).
+This repository does not yet provide an `orca-catalog.json`; current upstream authoring docs describe that catalog format with versioned releases and content hashes. See [release management](releasing.md).

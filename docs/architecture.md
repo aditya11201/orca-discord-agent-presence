@@ -46,7 +46,6 @@ The local IPC client uses Node net sockets and a Discord handshake. See [socket 
 | Path | Responsibility |
 | --- | --- |
 | `orca-plugin.json` | Manifest and declared capabilities |
-| `orca-marketplace.json` | Legacy pinned install source |
 | `orca-compatibility.json` | Historical upstream baseline |
 | `src/main.mts` | Lifecycle, event handling, commands, settings |
 | `src/lib/presence-model.mts` | Pure state model and activity payload |

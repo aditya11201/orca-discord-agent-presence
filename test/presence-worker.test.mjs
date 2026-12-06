@@ -18,7 +18,7 @@ function createFakeOrca({
   beforeStorageGet = async () => {},
   workspace = {
     branch: 'feat/presence',
-    displayName: 'orca-discord-presence',
+    displayName: 'orca-discord-agent-presence',
     terminals: []
   }
 } = {}) {
@@ -310,13 +310,13 @@ test('a workspace header resolves at full privacy and masks at minimal', async (
 
   const full = await fake.invoke('presence.status')
   assert.equal(full.header, '{workspace} · {branch}')
-  assert.equal(full.headerText, 'orca-discord-presence · feat/presence')
+  assert.equal(full.headerText, 'orca-discord-agent-presence · feat/presence')
 
   await fake.invoke('presence.privacy')
   const masked = await fake.invoke('presence.status')
   assert.equal(masked.privacy, 'minimal')
   assert.equal(masked.header, '{workspace} · {branch}')
-  assert.ok(!masked.headerText.includes('orca-discord-presence'))
+  assert.ok(!masked.headerText.includes('orca-discord-agent-presence'))
   assert.ok(!masked.headerText.includes('feat/presence'))
   await deactivate()
 })

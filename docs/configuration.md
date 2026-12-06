@@ -136,10 +136,10 @@ artwork for these agents:
 | Agent | Default artwork |
 | --- | --- |
 | `opencode` · `opencode2` | `raw.githubusercontent.com/stablyai/orca/main/resources/opencode.webp` |
-| `claude` | `https://raw.githubusercontent.com/aditya11201/orca-discord-presence/main/assets/claude-code.webp` |
+| `claude` | `https://raw.githubusercontent.com/aditya11201/orca-discord-agent-presence/main/assets/claude-code.webp` |
 | `openclaude` | `raw.githubusercontent.com/stablyai/orca/main/resources/openclaude-logo.png` |
-| `antigravity` | `https://raw.githubusercontent.com/aditya11201/orca-discord-presence/main/assets/antigravity-gradient-smaller.webp` |
-| `omp` | `https://raw.githubusercontent.com/aditya11201/orca-discord-presence/main/assets/omp-tetris-transparent.webp` |
+| `antigravity` | `https://raw.githubusercontent.com/aditya11201/orca-discord-agent-presence/main/assets/antigravity-gradient-smaller.webp` |
+| `omp` | `https://raw.githubusercontent.com/aditya11201/orca-discord-agent-presence/main/assets/omp-tetris-transparent.webp` |
 
 An agent with no artwork of its own keeps `largeImage`. To use the optional
 OpenCode animation and working badge shown in the README, set direct image URLs:
@@ -147,10 +147,10 @@ OpenCode animation and working badge shown in the README, set direct image URLs:
 ```json
 {
   "agentImages": {
-    "opencode": "https://raw.githubusercontent.com/aditya11201/orca-discord-presence/main/assets/opencode-wave.webp",
-    "opencode2": "https://raw.githubusercontent.com/aditya11201/orca-discord-presence/main/assets/opencode-wave.webp"
+    "opencode": "https://raw.githubusercontent.com/aditya11201/orca-discord-agent-presence/main/assets/opencode-wave.webp",
+    "opencode2": "https://raw.githubusercontent.com/aditya11201/orca-discord-agent-presence/main/assets/opencode-wave.webp"
   },
-  "workingSmallImage": "https://raw.githubusercontent.com/aditya11201/orca-discord-presence/main/assets/claude-working.gif"
+  "workingSmallImage": "https://raw.githubusercontent.com/aditya11201/orca-discord-agent-presence/main/assets/claude-working.gif"
 }
 ```
 

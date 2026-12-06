@@ -1,4 +1,4 @@
-# Orca Discord Presence
+# Agent Presence for Discord
 
 Show your [Orca](https://github.com/stablyai/orca) agents in Discord Rich Presence — with live agent activity, dynamic artwork and optional workspace context.
 
@@ -25,10 +25,10 @@ The artwork above is from the current development branch. OpenCode animation and
 
 **Requirements:** Orca `>=1.4.246` (declared minimum), and Discord desktop running where the Orca worker can access its local IPC socket. The browser client alone is not sufficient. No Discord Developer Portal setup is required with the built-in application ID.
 
-Enable plugins in Orca's Settings → Plugins, then install the pinned snapshot:
+Enable plugins in Orca's Settings → Plugins, then install the latest release:
 
 ```bash
-orca plugin install aditya11201/orca-discord-presence --ref 50f63055ef98b062b18e3a9560997d5b90122ff9
+orca plugin install aditya11201/orca-discord-agent-presence
 ```
 
 If your CLI uses the newer source syntax, see the [upstream plugin authoring guide](https://github.com/stablyai/orca/blob/main/docs/reference/plugin-authoring.md). Review the requested access and approve the plugin in Orca. If the CLI reports that approval is required, follow its review and approval instructions rather than bypassing them.
@@ -141,7 +141,7 @@ See the [troubleshooting guide](docs/troubleshooting.md) for diagnostic steps.
 - [Architecture](docs/architecture.md)
 - [Contributing](CONTRIBUTING.md) and [release process](docs/releasing.md)
 
-Report reproducible problems through [GitHub Issues](https://github.com/aditya11201/orca-discord-presence/issues). Remove sensitive workspace names, paths, tool titles and other private data from logs or screenshots before sharing them.
+Report reproducible problems through [GitHub Issues](https://github.com/aditya11201/orca-discord-agent-presence/issues). Remove sensitive workspace names, paths, tool titles and other private data from logs or screenshots before sharing them.
 
 ## License and attribution
 

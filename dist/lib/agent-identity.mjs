@@ -246,12 +246,12 @@ export function readAgentIdentities(options = {}) {
     return identities;
 }
 export const DEFAULT_AGENT_IMAGE_SOURCES = Object.freeze({
-    omp: 'https://raw.githubusercontent.com/aditya11201/orca-discord-presence/main/assets/omp-tetris-transparent.webp',
+    omp: 'https://raw.githubusercontent.com/aditya11201/orca-discord-agent-presence/main/assets/omp-tetris-transparent.webp',
     opencode: 'https://raw.githubusercontent.com/stablyai/orca/main/resources/opencode.webp',
     opencode2: 'https://raw.githubusercontent.com/stablyai/orca/main/resources/opencode.webp',
-    claude: 'https://raw.githubusercontent.com/aditya11201/orca-discord-presence/main/assets/claude-code.webp',
+    claude: 'https://raw.githubusercontent.com/aditya11201/orca-discord-agent-presence/main/assets/claude-code.webp',
     openclaude: 'https://raw.githubusercontent.com/stablyai/orca/main/resources/openclaude-logo.png',
-    antigravity: 'https://raw.githubusercontent.com/aditya11201/orca-discord-presence/main/assets/antigravity-gradient-smaller.webp'
+    antigravity: 'https://raw.githubusercontent.com/aditya11201/orca-discord-agent-presence/main/assets/antigravity-gradient-smaller.webp'
 });
 const AGENT_DISPLAY_NAMES = Object.freeze({
     omp: 'Oh My Pi (OMP)',

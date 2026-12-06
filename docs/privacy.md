@@ -28,8 +28,8 @@ Progress labels are stripped of control characters and truncated to 64 character
 - Orca events and workspace context provide fleet status and focus.
 - The worker reads Orca's local status database (or legacy JSON) to resolve identities.
 - OMP progress uses a bounded tail read of the linked JSONL transcript, extracting the intent of a fresh tool marker.
-- Current development reads running tool titles from OpenCode's local SQLite session store, using the session linked by Orca.
-- Current development calls the Orca CLI to resolve terminal and structured chat identifiers, bot names and chat associations.
+- The plugin reads running tool titles from OpenCode's local SQLite session store, using the session linked by Orca.
+- The plugin calls the Orca CLI to resolve terminal and structured chat identifiers, bot names and chat associations.
 - The plugin stores fleet state, settings and elapsed time locally. Metadata reads can occur even when publishing is disabled or privacy is off.
 
 Only selected activity fields are sent to Discord via IPC. External HTTPS image URLs may be fetched, proxied or cached by Discord; they are not local file uploads. A public Discord application ID is not an OAuth client secret, and no client secret is required.

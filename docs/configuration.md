@@ -2,7 +2,7 @@
 
 [Back to README](../README.md)
 
-This reference describes the current development source unless a snapshot is explicitly identified. See [installation differences](installation.md#what-differs-from-main). Commands that change settings persist when the host grants settings access; file edits require reloading the plugin.
+This reference describes the current release. Commands that change settings persist when the host grants settings access; file edits require reloading the plugin.
 
 ## Header templates
 
@@ -29,7 +29,7 @@ debouncing. Switching workspaces does not reset the elapsed timer.
 The agent name and artwork use the latest identified pane in that workspace.
 Opaque `term_` handles are resolved through `orca terminal list --json` to a
 stable `worktreeId`, so display-name edits and branch switches do not break matching.
-On the current development branch, the CLI must be available to the worker. The executable is selected from ORCA_CLI_COMMAND, otherwise orca-ide on Linux and orca on other platforms. Lookups have a
+The CLI must be available to the worker. The executable is selected from ORCA_CLI_COMMAND, otherwise orca-ide on Linux and orca on other platforms. Lookups have a
 five-second timeout; if unavailable, matching falls back to legacy terminal ids
 and a unique branch. Unknown or ambiguous workspaces show `AI Agent` and the
 fallback logo rather than another workspace's agent.
@@ -60,7 +60,7 @@ rejected, and a completed agent or session switch clears the previous label.
 `minimal` privacy never publishes progress. Intent labels can contain task or
 environment names, so use `minimal` if those should not be public.
 
-On the current development branch, OpenCode and OpenCode 2 can show the running tool title in the
+OpenCode and OpenCode 2 can show the running tool title in the
 same slot: `Vibing · 1/3 working · npm test`. The plugin follows the session id
 Orca links to the pane (`providerSession.id`) and reads only running tools'
 `metadata.title` from OpenCode's local SQLite session store (`session_part`).

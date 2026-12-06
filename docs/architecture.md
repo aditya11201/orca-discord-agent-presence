@@ -14,7 +14,7 @@ flowchart TD
     B --> G[Plugin storage]
 ```
 
-CLI chat and bot integration refers to current development. See [installation differences](installation.md#what-differs-from-main) and [privacy](privacy.md).
+CLI chat and bot integration is described in [privacy](privacy.md).
 
 ## Agent identity and progress
 
@@ -31,7 +31,7 @@ somewhere unusual, set `agentStateDir`. Agent ids and provider progress labels
 are extracted; `payload.prompt`, `lastAssistantMessage`, tool arguments, and
 tool output are never copied into the presence.
 
-In current development the worker can also resolve chat identities using `agent list --json`, `bot list --json`, and `bot chats --bot NAME --json`. It associates chats with bot names by session ID and only automatically publishes bot names at full privacy. Terminal handles are matched through `terminal list --json` to stable worktree IDs. Unavailable or ambiguous matches fall back without borrowing another workspace's agent identity. See [src/lib/orca-sessions.mts](../src/lib/orca-sessions.mts).
+The worker can also resolve chat identities using `agent list --json`, `bot list --json`, and `bot chats --bot NAME --json`. It associates chats with bot names by session ID and only automatically publishes bot names at full privacy. Terminal handles are matched through `terminal list --json` to stable worktree IDs. Unavailable or ambiguous matches fall back without borrowing another workspace's agent identity. See [src/lib/orca-sessions.mts](../src/lib/orca-sessions.mts).
 
 ## Worker lifecycle and IPC
 

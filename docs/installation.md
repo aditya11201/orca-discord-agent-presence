@@ -4,13 +4,13 @@
 
 ## Choose an installation source
 
-| Source | Version | Manifest | Notes |
-| --- | --- | --- | --- |
-| `50f63055ef98b062b18e3a9560997d5b90122ff9` | 0.2.0 | v2 | Recommended pinned development snapshot |
-| `main` | 0.2.0 | v2 | Development source; includes newer functionality |
-| `v0.2.0` | 0.2.0 | v1 | Legacy upstream identity; not the recommended target |
+| Source | Notes |
+| --- | --- |
+| Newest `vX.Y.Z` tag (default) | `orca plugin install aditya11201/orca-discord-agent-presence` |
+| `main` | Development source |
 
-No GitHub release is currently published for this repository. Do not infer identical behavior from the shared version number. See the [comparison](https://github.com/aditya11201/orca-discord-presence/compare/50f63055ef98b062b18e3a9560997d5b90122ff9...main).
+Versions restart at 0.1.0 in this repository. Earlier releases live in the archived
+[aditya11201/orca-discord-presence](https://github.com/aditya11201/orca-discord-presence).
 
 ## Install and verify
 
@@ -20,13 +20,9 @@ The Git-installed key is normally `aditya11201.discord-presence`, and a local de
 
 After enabling the plugin, run **Discord Presence: Show Connection Status** and verify the activity on Discord desktop. The plugin defaults to `minimal` privacy.
 
-## What differs from main?
-
-The pinned snapshot includes OMP intent progress and the older default agent artwork. It does not include the current OpenCode tool-title reader, custom Claude/Antigravity artwork mappings, animated OMP default, or structured chat/bot identity integration. Artwork URLs can still change independently of the installed commit.
-
 ## Update or remove
 
-Use Orca's plugin settings or its documented `orca plugin update` command to manage installed plugins. Review the selected reference and requested permissions before accepting an update; an immutable commit pin does not automatically become the latest development version. For removal, disable the plugin first and use the uninstall control for the installed entry in Orca's plugin settings. For a development folder, upstream documents `orca plugin dev unload <dir>`.
+Use Orca's plugin settings or its documented `orca plugin update` command to manage installed plugins. Review the requested permissions before accepting an update. For removal, disable the plugin first and use the uninstall control for the installed entry in Orca's plugin settings. For a development folder, upstream documents `orca plugin dev unload <dir>`.
 
 Back up settings you intend to keep before changing sources or uninstalling. The v1 upstream installation, local folder and Git-owner installation can have different storage keys; settings and elapsed time do not automatically migrate. Do not assume removal preserves plugin data.
 
@@ -36,4 +32,4 @@ See [Contributing](../CONTRIBUTING.md) for building and loading a local checkout
 
 ## Catalog status
 
-The repository includes a legacy [marketplace index](../orca-marketplace.json) pinned to the same commit. It is not evidence of a public marketplace listing. Current upstream authoring docs describe `orca-catalog.json` with versioned releases and content hashes. This repository does not yet provide that catalog; see [release management](releasing.md).
+The plugin is published through the [Orca community plugin directory](https://github.com/stablyai/orca-community-plugins), which lists `vX.Y.Z` tags of this repository. See [release management](releasing.md).

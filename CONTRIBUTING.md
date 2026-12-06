@@ -7,8 +7,8 @@
 CI uses Node.js 22 and a committed npm lockfile.
 
 ```bash
-git clone https://github.com/aditya11201/orca-discord-presence.git
-cd orca-discord-presence
+git clone https://github.com/aditya11201/orca-discord-agent-presence.git
+cd orca-discord-agent-presence
 npm ci
 npm run typecheck
 npm test
@@ -42,6 +42,6 @@ The script publishes a real activity for approximately three seconds and clears 
 
 Open a focused PR with the reason for the change, relevant tests and documentation updates. For privacy-related behavior, verify both minimal and full payloads and avoid including confidential sample data. For changes affecting Orca contracts, review the [compatibility baseline](orca-compatibility.json), hand-maintained host types and [compatibility guide](docs/compatibility.md).
 
-Report bugs through [GitHub Issues](https://github.com/aditya11201/orca-discord-presence/issues) with sanitized reproduction details. Preserve the original MIT license and attribution. Review the provenance and reuse permissions of new artwork.
+Report bugs through [GitHub Issues](https://github.com/aditya11201/orca-discord-agent-presence/issues) with sanitized reproduction details. Preserve the original MIT license and attribution. Review the provenance and reuse permissions of new artwork.
 
 For versioning and publication, see [release process](docs/releasing.md).

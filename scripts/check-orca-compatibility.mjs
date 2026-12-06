@@ -30,7 +30,7 @@ export function assessCompatibility(baseline, snapshot) {
 function requestHeaders() {
   const headers = {
     Accept: 'application/vnd.github+json',
-    'User-Agent': 'orca-discord-presence-compatibility-check',
+    'User-Agent': 'orca-discord-agent-presence-compatibility-check',
     'X-GitHub-Api-Version': '2022-11-28'
   }
   const token = process.env['GITHUB_TOKEN']?.trim()

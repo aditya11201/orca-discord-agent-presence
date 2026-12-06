@@ -30,4 +30,4 @@ Check the actual installation key and [settings file location](configuration.md#
 
 ## Reporting an issue
 
-Open a [GitHub issue](https://github.com/aditya11201/orca-discord-presence/issues) with the exact commit or tag, plugin and Orca versions, operating system, agent, privacy mode, expected and actual behavior, and sanitized logs. Do not include private paths, workspace or bot names, prompts, tool titles, secrets or other confidential information.
+Open a [GitHub issue](https://github.com/aditya11201/orca-discord-agent-presence/issues) with the exact commit or tag, plugin and Orca versions, operating system, agent, privacy mode, expected and actual behavior, and sanitized logs. Do not include private paths, workspace or bot names, prompts, tool titles, secrets or other confidential information.

@@ -161,7 +161,7 @@ test('resolveAgentImage prefers the override, then the built-in source, then the
 
 test('unconfigured OMP uses the animated built-in artwork and explicit overrides still win', () => {
   const animatedImage =
-    'https://raw.githubusercontent.com/aditya11201/orca-discord-presence/main/assets/omp-tetris-transparent.webp'
+    'https://raw.githubusercontent.com/aditya11201/orca-discord-agent-presence/main/assets/omp-tetris-transparent.webp'
   const override = 'https://example.com/my-omp.png'
 
   assert.equal(
@@ -178,7 +178,7 @@ test('Claude Code uses the animated built-in artwork and is named Claude Code', 
   const image = resolveAgentImage('claude', {})
   assert.equal(
     image.key,
-    'https://raw.githubusercontent.com/aditya11201/orca-discord-presence/main/assets/claude-code.webp'
+    'https://raw.githubusercontent.com/aditya11201/orca-discord-agent-presence/main/assets/claude-code.webp'
   )
   assert.equal(image.text, 'Claude Code')
 })
@@ -187,7 +187,7 @@ test('Antigravity bots and chats publish the built-in Antigravity artwork', () =
   const image = resolveAgentImage('antigravity', {})
   assert.equal(
     image.key,
-    'https://raw.githubusercontent.com/aditya11201/orca-discord-presence/main/assets/antigravity-gradient-smaller.webp'
+    'https://raw.githubusercontent.com/aditya11201/orca-discord-agent-presence/main/assets/antigravity-gradient-smaller.webp'
   )
   assert.equal(image.text, 'Antigravity')
 })

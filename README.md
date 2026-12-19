@@ -32,7 +32,7 @@ These images are illustrations rendered from the plugin's own output with sample
 | Idle | ![An idle Discord presence card with the project name, an Idle line and the default logo, and no timer.](assets/marketplace/screenshot-1-idle.png) |
 | Working with progress | ![A Discord Rich Presence card while Claude Code is working: project name, the progress label Running command, and an elapsed timer.](assets/marketplace/screenshot-2-working.png) |
 | Several agents | ![A Discord Rich Presence card for several agents: two working and one blocked, all in one workspace, with an elapsed timer.](assets/marketplace/screenshot-3-multi-agent.png) |
-| Privacy levels | ![Two Discord Rich Presence cards from the same state: full privacy shows the project and progress, minimal privacy hides them.](assets/marketplace/screenshot-4-privacy.png) |
+| Privacy levels | ![Two Discord Rich Presence cards from the same state, labeled Full privacy and Minimal privacy: full shows the project and progress, minimal hides them.](assets/marketplace/screenshot-4-privacy.png) |
 | Commands | ![A plain list of the six Discord Presence commands: toggle, privacy level, header, agent logo, reconnect and connection status.](assets/marketplace/screenshot-5-commands.png) |
 
 Card text in each state (copied from the plugin's output):

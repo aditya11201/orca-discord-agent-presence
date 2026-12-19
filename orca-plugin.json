@@ -33,7 +33,7 @@
     },
     {
       "path": "assets/marketplace/screenshot-4-privacy.png",
-      "alt": "Two Discord Rich Presence cards from the same state: full privacy shows the project and progress, minimal privacy hides them."
+      "alt": "Two Discord Rich Presence cards from the same state, labeled Full privacy and Minimal privacy: full shows the project and progress, minimal hides them."
     },
     {
       "path": "assets/marketplace/screenshot-5-commands.png",

@@ -30,7 +30,7 @@ Progress labels are stripped of control characters. The status line shows at mos
 - The worker reads Orca's local status database (or legacy JSON) to resolve identities.
 - OMP progress uses a bounded tail read of the linked JSONL transcript, extracting the intent of a fresh tool marker.
 - The plugin reads running tool titles from OpenCode's local SQLite session store, using the session linked by Orca.
-- Claude Code progress uses a bounded tail read of the linked JSONL transcript. It reads only record types, timestamps, the sidechain flag, and the `id` and `name` of `tool_use` blocks and the `tool_use_id` of `tool_result` blocks. It maps the built-in tools Bash, Read, Write, Edit, Grep and Glob to fixed labels. Every other tool name, including MCP tools, is dropped. Tool names and ids are never published.
+- Claude Code progress uses a bounded tail read of the linked JSONL transcript. It reads only record types, timestamps, the sidechain flag, and the `id` and `name` of `tool_use` blocks and the `tool_use_id` of `tool_result` blocks. It maps the built-in tools Bash, Read, Write, Edit, Grep and Glob to fixed labels. Every other tool name, including MCP tools, is dropped. Tool names and ids are never published. Known limit: a tool that waits for the user's approval can still show "Running command" while the agent status is `working`, because the status does not tell it apart from a running tool.
 - The plugin calls the Orca CLI to resolve terminal and structured chat identifiers, bot names and chat associations.
 - The plugin stores fleet state, settings and elapsed time locally. Metadata reads can occur even when publishing is disabled or privacy is off.
 

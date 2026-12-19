@@ -64,6 +64,8 @@ This table describes built-in mappings, not a live-tested provider support guara
 
 Structured Orca chat and bot identities are resolved through the Orca CLI. A selected bot can display its name at `full` privacy. Provider progress depends on available local metadata and falls back to ordinary activity when unavailable.
 
+Progress labels on the card are cut to 40 characters. A longer label ends in `...`.
+
 ## Privacy
 
 Privacy defaults to **`minimal`**, which suppresses automatically resolved workspace, branch, bot and progress information.

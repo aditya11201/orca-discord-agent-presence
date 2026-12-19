@@ -66,9 +66,9 @@ environment names, so use `minimal` if those should not be public.
 Claude Code can show the tool it is running in the same slot, for example
 `Vibing · 1/2 working · Running command`. The plugin follows the linked JSONL
 transcript (`providerSession.transcriptPath`) and reads only the last 128 KiB.
-It reads record types, timestamps, the sidechain flag, and the id and name of
-`tool_use` and `tool_result` blocks. Prompts, tool input, tool output, text, and
-titles are never read. Only these built-in tools produce a label:
+It reads record types, timestamps, the sidechain flag, the `id` and `name` of
+`tool_use` blocks, and the `tool_use_id` of `tool_result` blocks. Prompts, tool
+input, tool output, text, and titles are never read. Only these built-in tools produce a label:
 
 | Tool | Label |
 | --- | --- |

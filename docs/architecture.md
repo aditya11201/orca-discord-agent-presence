@@ -38,6 +38,7 @@ records are read only for their type, timestamp, sidechain flag and tool
 `id`/`name`/`tool_use_id` fields. Labels come from a fixed allowlist of built-in tools.
 Every label passes through the same sanitizer before it reaches the presence model.
 The presence model shows a label only at `full` privacy for a working pane.
+The reader still limits a label to 64 characters through `sanitizeProgress`. `buildActivity` then cuts the label on the card to 40 characters, ending in `...` when it is longer.
 
 The worker can also resolve chat identities using `agent list --json`, `bot list --json`, and `bot chats --bot NAME --json`. It associates chats with bot names by session ID and only automatically publishes bot names at full privacy. Terminal handles are matched through `terminal list --json` to stable worktree IDs. Unavailable or ambiguous matches fall back without borrowing another workspace's agent identity. See [src/lib/orca-sessions.mts](../src/lib/orca-sessions.mts).
 

@@ -75,3 +75,21 @@ test('built-in artwork is served from this repository or from Orca itself', asyn
     }
   }
 })
+
+test('the default large image is an animated 512 x 512 WebP with alpha', async () => {
+  // Size cap is 716800 bytes (700 KiB): the approved limit for this animation, see CHANGELOG.
+  const { DEFAULT_LARGE_IMAGE } = await import('../dist/lib/presence-model.mjs')
+  const own = manifest.repository.replace('https://github.com/', 'https://raw.githubusercontent.com/') + '/main/'
+  assert.equal(DEFAULT_LARGE_IMAGE, `${own}assets/idle-logo.webp`)
+
+  const buf = readFileSync(fileURLToPath(new URL('../assets/idle-logo.webp', import.meta.url)))
+  assert.equal(buf.toString('ascii', 0, 4), 'RIFF')
+  assert.equal(buf.toString('ascii', 8, 12), 'WEBP')
+  assert.equal(buf.toString('ascii', 12, 16), 'VP8X')
+  const flags = buf[20]
+  assert.ok(flags & 0x02, 'animation flag is set')
+  assert.ok(flags & 0x10, 'alpha flag is set')
+  assert.equal(buf.readUIntLE(24, 3) + 1, 512, 'canvas width')
+  assert.equal(buf.readUIntLE(27, 3) + 1, 512, 'canvas height')
+  assert.ok(buf.length <= 716800, `idle logo is ${buf.length} bytes`)
+})

@@ -27,7 +27,7 @@ export const HEADER_PRESETS = [
     '{workspace} · {branch}',
     ''
 ];
-export const DEFAULT_LARGE_IMAGE = 'https://raw.githubusercontent.com/stablyai/orca/main/resources/app-icons/orca-blue.png';
+export const DEFAULT_LARGE_IMAGE = 'https://raw.githubusercontent.com/aditya11201/orca-discord-agent-presence/main/assets/idle-logo.webp';
 export const DEFAULT_LARGE_TEXT = 'Orca';
 const FALLBACK_DETAILS = 'Working in Orca';
 const MAX_WORKSPACE_NAMES = 3;

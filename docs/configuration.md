@@ -90,7 +90,7 @@ The same `full`-privacy and display-length rules as OMP apply.
 
 ## Artwork and badges
 
-`largeImage` defaults to an `https://` image URL. Discord proxies and caches it, so the logos work without uploading art assets to the Discord application.
+`largeImage` defaults to an `https://` image URL: the animated idle logo at `assets/idle-logo.webp` in this repository. It shows when no agent is active or the agent is unrecognised. Discord proxies and caches it, so the logos work without uploading art assets to the Discord application.
 
 Point `clientId` at your own application and you can go back to asset keys: upload a logo under *Rich Presence → Art Assets* and set `largeImage` to its key.
 
@@ -132,7 +132,7 @@ Settings not covered by commands can be edited in the plugin's settings file. Th
 | `privacy` | `"minimal"` | See [Privacy](privacy.md) |
 | `clientId` | Built-in application ID | The Discord application to publish through |
 | `header` | `"{agent}"` | Line one; takes `{agent}`, `{workspace}`, and `{branch}`; `""` hides it |
-| `largeImage` | *(Orca logo URL)* | Asset key or `https://` image URL for the logo; `""` publishes no image |
+| `largeImage` | *(animated idle logo URL)* | Asset key or `https://` image URL for the logo; `""` publishes no image |
 | `largeText` | `"Orca"` | Tooltip when hovering the logo |
 | `dynamicAgentImage` | `true` | Follow the latest agent's logo instead of the pinned one |
 | `agentImages` | `{}` | Per-agent artwork: asset key or `https://` image URL |

@@ -26,7 +26,7 @@ and on the 15-second focus poll.
 
 These files are host implementation details, not a public API. The read is
 defensive: absent, unreadable, oversized or reshaped all degrade to "no identity
-known", which keeps the Orca logo and costs nothing else. If your `<userData>` is
+known", which keeps the idle logo and costs nothing else. If your `<userData>` is
 somewhere unusual, set `agentStateDir`. Agent ids and provider progress labels
 are extracted; `payload.prompt`, `lastAssistantMessage`, tool arguments, and
 tool output are never copied into the presence.

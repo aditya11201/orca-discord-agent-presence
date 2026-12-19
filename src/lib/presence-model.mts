@@ -419,6 +419,14 @@ export type BuildActivityInput = {
   agentImage?: { key: string; text?: string } | undefined
 }
 
+const PROGRESS_MAX_CHARACTERS = 40
+
+function shortenProgress(label: string): string {
+  const characters = Array.from(label)
+  return characters.length > PROGRESS_MAX_CHARACTERS
+    ? `${characters.slice(0, PROGRESS_MAX_CHARACTERS - 3).join('')}...` : label
+}
+
 export function buildActivity({
   state,
   focus,
@@ -442,6 +450,9 @@ export function buildActivity({
   const botLabel = bot
     ? clampField(pane?.agent ? `Bot ${bot} · ${describeAgent(pane.agent)}` : `Bot ${bot}`)
     : undefined
+  const workspaces = progress ? [] : privacy === 'full' ? describeWorkspaces(state, summary) : []
+  // Same condition under which describeActivity writes "in <workspace>" into the state line.
+  const namesWorkspace = summary.working > 0 && summary.activeWorktrees <= 1 && workspaces.length > 0
 
   if (bot) {
     const details = `${bot} (bot)`
@@ -452,8 +463,11 @@ export function buildActivity({
   } else if (privacy === 'full') {
     const project = basename(describeProject(focus, state).replaceAll('\\', '/'))
       .replace(/[-_]+/g, ' ').trim()
+    // With the default header, add the project only when the progress label shows or the state
+    // line does not already say "in <workspace>". Custom headers keep their previous behavior.
+    const showProject = (header ?? DEFAULT_HEADER) !== DEFAULT_HEADER || Boolean(progress) || !namesWorkspace
     const details = dedupeSegments([
-      heading, (header ?? DEFAULT_HEADER).includes('{workspace}') ? '' : project
+      heading, (header ?? DEFAULT_HEADER).includes('{workspace}') || !showProject ? '' : project
     ]).join(' - ')
     const characters = Array.from(details)
     activity.details = clampField(
@@ -463,10 +477,9 @@ export function buildActivity({
     activity.details = heading ? clampField(heading) : undefined
   }
 
-  const description = describeActivity(
-    summary, progress ? [] : privacy === 'full' ? describeWorkspaces(state, summary) : [], elapsedMs
-  )
-  activity.state = clampField(progress ? `${description} · ${progress}` : description)
+  const description = describeActivity(summary, workspaces, elapsedMs)
+  const shownProgress = progress ? shortenProgress(progress) : undefined
+  activity.state = clampField(shownProgress ? `${description} · ${shownProgress}` : description)
   if (typeof startedAt === 'number' && startedAt > 0) {
     activity.timestamps = { start: Math.floor(startedAt) }
   }

@@ -31,6 +31,14 @@ somewhere unusual, set `agentStateDir`. Agent ids and provider progress labels
 are extracted; `payload.prompt`, `lastAssistantMessage`, tool arguments, and
 tool output are never copied into the presence.
 
+Progress readers run per agent, inside the same fail-soft read. OMP and Claude Code
+read a bounded tail of the linked JSONL transcript. OpenCode reads its SQLite
+session store. A reader that fails returns no label and never throws. Claude Code
+records are read only for their type, timestamp, sidechain flag and tool
+`id`/`name`/`tool_use_id` fields. Labels come from a fixed allowlist of built-in tools.
+Every label passes through the same sanitizer before it reaches the presence model.
+The presence model shows a label only at `full` privacy for a working pane.
+
 The worker can also resolve chat identities using `agent list --json`, `bot list --json`, and `bot chats --bot NAME --json`. It associates chats with bot names by session ID and only automatically publishes bot names at full privacy. Terminal handles are matched through `terminal list --json` to stable worktree IDs. Unavailable or ambiguous matches fall back without borrowing another workspace's agent identity. See [src/lib/orca-sessions.mts](../src/lib/orca-sessions.mts).
 
 ## Worker lifecycle and IPC

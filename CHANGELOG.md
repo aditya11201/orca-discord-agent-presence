@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+- Claude Code now shows a progress label at `full` privacy for the built-in tools Bash, Read, Write, Edit, Grep and Glob. Other tools, including MCP tools, show no label.
+- Progress labels are shortened to 40 characters on the status line.
+- At `full` privacy with the default header, the project name no longer repeats in the details line when the status line already names the workspace.
+
 ## 0.1.0 — first release in this repository
 
 - Moved from aditya11201/orca-discord-presence (now archived) to a standalone repository.

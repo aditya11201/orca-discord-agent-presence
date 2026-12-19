@@ -104,6 +104,78 @@ function readOmpProgress(entry) {
     }
     return undefined;
 }
+// Only these built-in Claude Code tools may surface. Every other name, including MCP tools, maps to undefined.
+const CLAUDE_TOOL_LABELS = new Map([
+    ['Bash', 'Running command'],
+    ['Read', 'Reading file'],
+    ['Write', 'Editing file'],
+    ['Edit', 'Editing file'],
+    ['Grep', 'Searching files'],
+    ['Glob', 'Searching files']
+]);
+// Reads only record type, timestamp, isSidechain, and the id, name and tool_use_id of content blocks.
+// Tool inputs, tool results text, prompts and titles are never read.
+function readClaudeProgress(entry) {
+    const payload = asRecord(entry['payload']);
+    const session = asRecord(entry['providerSession']);
+    const path = firstString(session?.['transcriptPath']);
+    const startedAt = entry['turnStartedAt'];
+    if (payload?.['state'] !== 'working' || !isAbsolute(path) || !path.endsWith('.jsonl') ||
+        typeof startedAt !== 'number' || !Number.isFinite(startedAt) || startedAt <= 0)
+        return undefined;
+    let fd;
+    try {
+        fd = openSync(path, constants.O_RDONLY | constants.O_NONBLOCK);
+        const file = fstatSync(fd);
+        if (!file.isFile() || file.size === 0)
+            return undefined;
+        const length = Math.min(file.size, 128 * 1024);
+        const offset = file.size - length;
+        const buffer = Buffer.allocUnsafe(length);
+        const count = readSync(fd, buffer, 0, length, offset);
+        const lines = buffer.toString('utf8', 0, count).split('\n');
+        const started = [];
+        const answered = new Set();
+        for (let index = offset > 0 ? 1 : 0; index < lines.length; index++) {
+            let record;
+            try {
+                record = asRecord(JSON.parse(lines[index]));
+            }
+            catch {
+                continue;
+            }
+            if (!record || record['isSidechain'] === true)
+                continue;
+            const time = typeof record['timestamp'] === 'string' ? Date.parse(record['timestamp']) : NaN;
+            if (!Number.isFinite(time) || time < startedAt)
+                continue;
+            const content = asRecord(record['message'])?.['content'];
+            if (!Array.isArray(content))
+                continue;
+            for (const block of content) {
+                const item = asRecord(block);
+                if (record['type'] === 'assistant' && item?.['type'] === 'tool_use' &&
+                    typeof item['id'] === 'string' && typeof item['name'] === 'string') {
+                    started.push({ id: item['id'], name: item['name'] });
+                }
+                else if (record['type'] === 'user' && item?.['type'] === 'tool_result' &&
+                    typeof item['tool_use_id'] === 'string') {
+                    answered.add(item['tool_use_id']);
+                }
+            }
+        }
+        const open = [...started].reverse().find((use) => !answered.has(use.id));
+        const label = open ? CLAUDE_TOOL_LABELS.get(open.name) : undefined;
+        return label ? sanitizeProgress(label) : undefined;
+    }
+    catch {
+    }
+    finally {
+        if (fd !== undefined)
+            closeSync(fd);
+    }
+    return undefined;
+}
 const CONTROL_CHAR_RE = new RegExp('[\\u0000-\\u001f\\u007f-\\u009f]', 'g');
 function sanitizeProgress(value) {
     const label = stripVTControlCharacters(value)
@@ -167,6 +239,8 @@ function readOpenCodeProgress(entry, override) {
 function readProgress(agent, entry, options) {
     if (agent === 'omp')
         return readOmpProgress(entry);
+    if (agent === 'claude')
+        return readClaudeProgress(entry);
     if (agent === 'opencode' || agent === 'opencode2')
         return readOpenCodeProgress(entry, options.openCodeDbPath);
     return undefined;

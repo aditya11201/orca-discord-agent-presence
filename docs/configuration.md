@@ -22,6 +22,8 @@ shows `Idle` when no agents are running, or `AI Agent` when an agent's identity 
 Custom headers are preserved; include `{agent}` to make them agent-aware.
 
 At `full`, the default details read `OpenCode 2 - Tracing log di production`.
+When the status line already says `in <workspace>`, the default details show only
+the agent name. The project name is added when a progress label is shown.
 Directory paths and branch refs are not appended. Workspace-name hyphens and
 underscores become spaces; long details end in `...` within 64 characters.
 The workspace reported by Orca is checked every **15 seconds**, plus publish
@@ -54,18 +56,37 @@ This uses existing local metadata and requires no additional OMP extension. The 
 `providerSession.transcriptPath` from Orca and reads only the `data.intent`
 label of a current-turn `tool_execution_start` marker in the existing JSONL.
 Only the last 128 KiB is inspected; missing, incomplete, or unreadable markers
-fall back to the normal status. Labels are sanitized and limited to 64 characters.
+fall back to the normal status. Labels are sanitized. The status line shows at
+most 40 characters: the first 37 and `...`.
 The 15-second poll and existing agent events refresh them. Old-turn labels are
 rejected, and a completed agent or session switch clears the previous label.
 `minimal` privacy never publishes progress. Intent labels can contain task or
 environment names, so use `minimal` if those should not be public.
 
+Claude Code can show the tool it is running in the same slot, for example
+`Vibing · 1/2 working · Running command`. The plugin follows the linked JSONL
+transcript (`providerSession.transcriptPath`) and reads only the last 128 KiB.
+It reads record types, timestamps, the sidechain flag, and the id and name of
+`tool_use` and `tool_result` blocks. Prompts, tool input, tool output, text, and
+titles are never read. Only these built-in tools produce a label:
+
+| Tool | Label |
+| --- | --- |
+| `Bash` | Running command |
+| `Read` | Reading file |
+| `Write`, `Edit` | Editing file |
+| `Grep`, `Glob` | Searching files |
+
+Other tools, including MCP tools, show no label. The label applies to the last
+tool that has no result yet in the current turn. The same `full`-privacy and
+display-length rules as OMP apply.
+
 OpenCode and OpenCode 2 can show the running tool title in the
 same slot: `Vibing · 1/3 working · npm test`. The plugin follows the session id
 Orca links to the pane (`providerSession.id`) and reads only running tools'
 `metadata.title` from OpenCode's local SQLite session store (`session_part`).
-Prompts, tool input, and tool output are never copied. Titles are sanitized and limited to 64 characters. Only running tools are selected; stale rows are rejected when the turn-start and row timestamps are available.
-The same `full`-privacy and truncation rules as OMP apply.
+Prompts, tool input, and tool output are never copied. Titles are sanitized. Only running tools are selected; stale rows are rejected when the turn-start and row timestamps are available.
+The same `full`-privacy and display-length rules as OMP apply.
 
 ## Artwork and badges
 

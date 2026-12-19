@@ -4,7 +4,7 @@
   "execution": "trusted-worker",
   "id": "discord-presence",
   "name": "Agent Presence for Discord",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shows what your Orca agent fleet is doing on your Discord profile via local Rich Presence IPC, with privacy levels.",
   "author": {
     "name": "aditya11201",

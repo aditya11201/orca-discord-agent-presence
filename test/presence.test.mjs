@@ -713,6 +713,73 @@ test('bot name survives serializeState/deserializeState round-trip', () => {
   assert.equal('bot' in bare.panes.get('a:b'), false)
 })
 
+function claudePane({ progress, worktrees = [] } = {}) {
+  const state = createPresenceState()
+  applyWorktreeCreated(state, { worktreeId: 'w1', path: '/repos/checkout-service', branch: 'main' })
+  for (const [worktreeId, path] of worktrees) {
+    applyWorktreeCreated(state, { worktreeId, path, branch: 'feat/x' })
+  }
+  applyAgentStatus(state, { paneKey: 'p1', worktreeId: 'w1', state: 'working', receivedAt: 1 })
+  for (const [worktreeId] of worktrees) {
+    applyAgentStatus(state, { paneKey: `p-${worktreeId}`, worktreeId, state: 'working', receivedAt: 1 })
+    applyAgentIdentities(state, new Map([[`p-${worktreeId}`, { agent: 'claude', receivedAt: 1 }]]))
+  }
+  applyAgentIdentities(state, new Map([['p1', { agent: 'claude', receivedAt: 1, ...(progress ? { progress } : {}) }]]))
+  return {
+    state,
+    focus: { displayName: 'checkout-service', branch: 'main', worktreeId: 'w1', terminals: [] }
+  }
+}
+
+test('Claude Code progress shows at full privacy and never at minimal or off', () => {
+  const { state, focus } = claudePane({ progress: 'Running command' })
+  assert.match(buildActivity({ state, focus, privacy: 'full' }).state, / · Running command$/)
+  assert.doesNotMatch(JSON.stringify(buildActivity({ state, focus, privacy: 'minimal' })), /Running command/)
+  assert.equal(buildActivity({ state, focus, privacy: 'off' }), null)
+})
+
+test('a Claude pane at minimal privacy publishes no progress even when its identity carries it', () => {
+  const { state, focus } = claudePane({ progress: 'Searching files' })
+  const minimal = JSON.stringify(buildActivity({ state, focus, privacy: 'minimal', startedAt: 1 }))
+  assert.doesNotMatch(minimal, /Searching files|Running command/)
+})
+
+test('V1: the default header names the project in details only when the state line does not', () => {
+  const idle = claudePane()
+  const quiet = buildActivity({ ...idle, privacy: 'full', startedAt: 1 })
+  assert.equal(quiet.details, 'Claude Code')
+  assert.match(quiet.state, / · in checkout-service$/)
+
+  const withProgress = claudePane({ progress: 'Running command' })
+  const shown = buildActivity({ ...withProgress, privacy: 'full', startedAt: 1 })
+  assert.equal(shown.details, 'Claude Code - checkout service')
+  assert.match(shown.state, / · Running command$/)
+  assert.doesNotMatch(shown.state, / in /)
+
+  const custom = buildActivity({ ...idle, privacy: 'full', header: 'Fleet', startedAt: 1 })
+  assert.equal(custom.details, 'Fleet - checkout service')
+
+  const twoWorktrees = claudePane({ worktrees: [['w2', '/repos/web']] })
+  const parallel = buildActivity({ ...twoWorktrees, privacy: 'full', startedAt: 1 })
+  assert.equal(parallel.details, 'Claude Code - checkout service')
+  assert.doesNotMatch(parallel.state, / in /)
+})
+
+function claudeProgressState(progress) {
+  const { state, focus } = claudePane({ progress })
+  return buildActivity({ state, focus, privacy: 'full' }).state
+}
+
+test('V2: a progress label longer than 40 characters is cut to 37 and an ellipsis', () => {
+  assert.equal(claudeProgressState('x'.repeat(64)), `Vibing · 1/1 working · ${'x'.repeat(37)}...`)
+  assert.equal(claudeProgressState('🚀'.repeat(50)), `Vibing · 1/1 working · ${'🚀'.repeat(37)}...`)
+})
+
+test('V2: a progress label of exactly 40 characters and a short label stay unchanged', () => {
+  assert.equal(claudeProgressState('y'.repeat(40)), `Vibing · 1/1 working · ${'y'.repeat(40)}`)
+  assert.equal(claudeProgressState('Running command'), 'Vibing · 1/1 working · Running command')
+})
+
 const CANARIES = ['secret-bank-api', 'feat/nda-client', 'SalaryBot', 'Running prod migration']
 const squash = (text) => text.toLowerCase().replace(/[^a-z0-9]/g, '')
 

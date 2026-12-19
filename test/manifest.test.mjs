@@ -77,7 +77,7 @@ test('built-in artwork is served from this repository or from Orca itself', asyn
 })
 
 test('the default large image is an animated 512 x 512 WebP with alpha', async () => {
-  // Size cap is 716800 bytes (700 KiB): the approved limit for this animation, see CHANGELOG.
+  // Size cap is 1835008 bytes (1.75 MiB): raised on owner request for the smoother 50 fps animation, see CHANGELOG.
   const { DEFAULT_LARGE_IMAGE } = await import('../dist/lib/presence-model.mjs')
   const own = manifest.repository.replace('https://github.com/', 'https://raw.githubusercontent.com/') + '/main/'
   assert.equal(DEFAULT_LARGE_IMAGE, `${own}assets/idle-logo.webp`)
@@ -91,5 +91,23 @@ test('the default large image is an animated 512 x 512 WebP with alpha', async (
   assert.ok(flags & 0x10, 'alpha flag is set')
   assert.equal(buf.readUIntLE(24, 3) + 1, 512, 'canvas width')
   assert.equal(buf.readUIntLE(27, 3) + 1, 512, 'canvas height')
-  assert.ok(buf.length <= 716800, `idle logo is ${buf.length} bytes`)
+  assert.ok(buf.length <= 1835008, `idle logo is ${buf.length} bytes`)
+})
+
+test('the idle logo loop lasts 5400 ms and runs at 50 fps, not 10 fps', () => {
+  // Reads each ANMF frame duration (24-bit little-endian at ANMF payload bytes 12 to 14).
+  const buf = readFileSync(fileURLToPath(new URL('../assets/idle-logo.webp', import.meta.url)))
+  const durations = []
+  let offset = 12
+  while (offset + 8 <= buf.length) {
+    const type = buf.toString('ascii', offset, offset + 4)
+    const size = buf.readUInt32LE(offset + 4)
+    if (type === 'ANMF') durations.push(buf.readUIntLE(offset + 8 + 12, 3))
+    offset += 8 + size + (size % 2)
+  }
+  const total = durations.reduce((sum, d) => sum + d, 0)
+  assert.equal(total, 5400, 'loop duration in ms')
+  // Shortest frames (34 ms or less) must be at least 60 percent of the 167 moving frames at 50 fps (100.2, rounded up to 101). A 10 fps file has none, so it fails.
+  const shortFrames = durations.filter((d) => d <= 34).length
+  assert.ok(shortFrames >= 101, `only ${shortFrames} frames are 34 ms or shorter`)
 })

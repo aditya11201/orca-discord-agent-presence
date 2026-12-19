@@ -218,7 +218,7 @@ test('working labels rotate at clock boundaries and stop when not working', () =
   for (const [status, expected] of [
     ['blocked', '1 blocked'],
     ['waiting', '1 waiting'],
-    ['done', 'Fleet idle']
+    ['done', 'Idle · agent ready']
   ]) {
     applyAgentStatus(state, agentStatus('pane', status, 200))
     assert.equal(buildActivity({ ...input, elapsedMs: 30_000 }).state, expected)
@@ -232,7 +232,73 @@ test('a fleet waiting on the user is not idle', () => {
   assert.equal(describeActivity(summary), '1 waiting')
 
   applyAgentStatus(state, { paneKey: 'a', worktreeId: 'w1', state: 'done', receivedAt: 1 })
-  assert.equal(describeActivity(summarize(state)), 'Fleet idle')
+  assert.equal(describeActivity(summarize(state)), 'Idle · agent ready')
+})
+
+test('idle card shows the project alone, no state timer', () => {
+  const state = createPresenceState()
+  applyWorktreeCreated(state, { worktreeId: 'w1', path: '/repos/demo-project', branch: 'main' })
+  applyAgentStatus(state, { paneKey: 'a', worktreeId: 'w1', state: 'done', receivedAt: 1 })
+  const activity = buildActivity({ state, focus: null, privacy: 'full', startedAt: 1000 })
+  assert.equal(activity.details, 'demo project')
+  assert.equal(activity.state, 'Idle · agent ready')
+  assert.equal(activity.timestamps, undefined)
+})
+
+test('idle card counts every ready agent', () => {
+  const state = createPresenceState()
+  for (const paneKey of ['a', 'b', 'c']) {
+    applyAgentStatus(state, { paneKey, worktreeId: null, state: 'done', receivedAt: 1 })
+  }
+  const activity = buildActivity({ state, focus: null, privacy: 'full', startedAt: 1000 })
+  assert.equal(activity.state, 'Idle · 3 agents ready')
+  assert.equal(activity.timestamps, undefined)
+})
+
+test('no agents running keeps the project name and no timer', () => {
+  const state = createPresenceState()
+  applyWorktreeCreated(state, { worktreeId: 'w1', path: '/repos/demo-project', branch: 'main' })
+  const activity = buildActivity({ state, focus: null, privacy: 'full', startedAt: 1000 })
+  assert.equal(activity.details, 'demo project')
+  assert.equal(activity.state, 'No agents running')
+  assert.equal(activity.timestamps, undefined)
+})
+
+test('idle card without a known project keeps the fallback heading', () => {
+  const state = createPresenceState()
+  applyAgentStatus(state, { paneKey: 'a', worktreeId: null, state: 'done', receivedAt: 1 })
+  const activity = buildActivity({ state, focus: null, privacy: 'full', startedAt: 1000 })
+  assert.equal(activity.details, 'AI Agent')
+  assert.equal(activity.timestamps, undefined)
+})
+
+test('minimal privacy idle card names no project and no timer', () => {
+  const state = createPresenceState()
+  applyWorktreeCreated(state, { worktreeId: 'w1', path: '/repos/demo-project', branch: 'main' })
+  applyAgentStatus(state, { paneKey: 'a', worktreeId: 'w1', state: 'done', receivedAt: 1 })
+  applyAgentStatus(state, { paneKey: 'b', worktreeId: 'w1', state: 'done', receivedAt: 1 })
+  const activity = buildActivity({ state, focus: null, privacy: 'minimal', startedAt: 1000 })
+  assert.doesNotMatch(JSON.stringify(activity), /demo/)
+  assert.equal(activity.state, 'Idle · 2 agents ready')
+  assert.equal(activity.timestamps, undefined)
+})
+
+test('a waiting agent is not idle and keeps the timer', () => {
+  const state = createPresenceState()
+  applyAgentStatus(state, { paneKey: 'a', worktreeId: null, state: 'waiting', receivedAt: 1 })
+  const activity = buildActivity({ state, focus: null, privacy: 'full', startedAt: 1000 })
+  assert.equal(activity.state, '1 waiting')
+  assert.equal(activity.timestamps.start, 1000)
+})
+
+test('a working agent keeps the agent-prefixed details and the timer', () => {
+  const state = createPresenceState()
+  state.panes.set('a', { worktreeId: 'w1', state: 'working', receivedAt: 1, agent: 'omp' })
+  const focus = { worktreeId: 'w1', displayName: 'demo-project', branch: '', terminals: [] }
+  const activity = buildActivity({ state, focus, privacy: 'full', startedAt: 1000 })
+  assert.equal(activity.details, 'Oh My Pi (OMP) - demo project')
+  assert.match(activity.state, /· 1\/1 working$/)
+  assert.equal(activity.timestamps.start, 1000)
 })
 
 test('working activity does not publish a duplicate Discord party count', () => {

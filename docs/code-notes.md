@@ -927,7 +927,7 @@ Menempel pada: `const status = await fake.invoke('presence.reconnect')`
 ### baris 207-208
 
 > Orca maps `waiting` and `blocked` alike onto "agent needs user attention",
-  // so a fleet sitting on permission prompts must not read as "Fleet idle".
+  // so a fleet sitting on permission prompts must not read as idle.
 
 Menempel pada: `const state = createPresenceState()`
 

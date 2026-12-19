@@ -19,6 +19,7 @@ Use **Set Header** to change the header:
 `Oh My Pi (OMP)`. It follows the same pane as the dynamic logo and remains
 available at `minimal` privacy or with artwork disabled. The default header
 shows `Idle` when no agents are running, or `AI Agent` when an agent's identity is unknown.
+When every agent is done and the project is known at `full` privacy, the details show only the project name. The default header does not add `AI Agent` or `Idle` in that case.
 Custom headers are preserved; include `{agent}` to make them agent-aware.
 
 At `full`, the default details read `OpenCode 2 - Tracing log di production`.
@@ -43,8 +44,9 @@ While at least one agent is `working`, the status cycles through working labels,
 including `Vibing`, `Overthinking`, and `Hoping it compiles`, followed by the real
 fleet counts. Labels advance in 15-second phases; the plugin refreshes every 15
 seconds, so the visible change can lag by one refresh.
-When no agent is working, the status shows the actual waiting, blocked, or idle
-summary instead.
+When no agent is working, the status shows the waiting or blocked summary instead.
+When every agent is done, the status reads `Idle · agent ready` for one agent, or `Idle · N agents ready` for N agents. With no agents, it reads `No agents running`.
+The elapsed timer is hidden while every agent is done. The stored timer is kept and is not reset, so it shows again when an agent starts working, is blocked, or is waiting.
 
 These are display-only labels, not agent thoughts or a task transcript. Prompt
 text, reasoning, assistant messages, and tool output are not sent to Discord.

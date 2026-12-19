@@ -44,7 +44,7 @@ The worker can also resolve chat identities using `agent list --json`, `bot list
 
 ## Worker lifecycle and IPC
 
-The worker persists fleet state and the elapsed timestamp. State older than six hours is pruned. The timer can survive Orca restarts and is not an exact app-session clock. Historically Orca reaped workers after five idle minutes; the host lifecycle must be revalidated on newer versions.
+The worker persists fleet state and the elapsed timestamp. State older than six hours is pruned. The timer can survive Orca restarts and is not an exact app-session clock. The card shows the timer only while at least one agent is working, blocked or waiting. The stored value is never reset when agents go idle. Historically Orca reaped workers after five idle minutes; the host lifecycle must be revalidated on newer versions.
 
 The current worker refreshes focus approximately every 15 seconds. The normal scheduling path uses a 1.5-second debounce and a four-second minimum interval between publishes; Reconnect explicitly attempts a publish. Identical payloads are skipped. Reconnect delays are 15, 30 and 60 seconds while the worker remains alive.
 

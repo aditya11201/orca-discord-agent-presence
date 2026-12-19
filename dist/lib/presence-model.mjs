@@ -19,6 +19,10 @@ const WORKING_LABELS = [
     'Nail-biting', 'Pacing'
 ];
 export const DEFAULT_HEADER = '{agent}';
+// Fallback heading texts shown when the template renders blank. buildActivity also reads them,
+// so keep them in one place.
+export const FALLBACK_HEADING_AGENT = 'AI Agent';
+export const FALLBACK_HEADING_IDLE = 'Idle';
 const HEADER_TOKENS = /\{(workspace|branch|agent)\}/g;
 const SEGMENT_SEPARATOR = ' · ';
 export const HEADER_PRESETS = [
@@ -249,7 +253,11 @@ export function describeActivity(summary, workspaces = [], elapsedMs = 0) {
         parts.push(`${summary.waiting} waiting`);
     }
     if (parts.length === 0) {
-        return summary.panes > 0 ? 'Fleet idle' : 'No agents running';
+        if (summary.panes === 0) {
+            return 'No agents running';
+        }
+        const ready = summary.panes === 1 ? 'agent ready' : `${summary.panes} agents ready`;
+        return `Idle${SEGMENT_SEPARATOR}${ready}`;
     }
     if (summary.working > 0 && summary.activeWorktrees <= 1) {
         if (workspaces.length > 0) {
@@ -289,7 +297,8 @@ export function renderHeader(template, { focus, state, privacy }) {
         .map((segment) => segment.replace(HEADER_TOKENS, (_, token) => values[token] ?? '').trim())
         .filter(Boolean)
         .join(SEGMENT_SEPARATOR);
-    return rendered || (trimmed === DEFAULT_HEADER && state.panes.size === 0 ? 'Idle' : 'AI Agent');
+    return rendered || (trimmed === DEFAULT_HEADER && state.panes.size === 0
+        ? FALLBACK_HEADING_IDLE : FALLBACK_HEADING_AGENT);
 }
 export function nextHeader(current) {
     const index = HEADER_PRESETS.indexOf(current.trim());
@@ -339,6 +348,8 @@ export function buildActivity({ state, focus, privacy, startedAt, elapsedMs = 0,
     const workspaces = progress ? [] : privacy === 'full' ? describeWorkspaces(state, summary) : [];
     // Same condition under which describeActivity writes "in <workspace>" into the state line.
     const namesWorkspace = summary.working > 0 && summary.activeWorktrees <= 1 && workspaces.length > 0;
+    // Fully idle: nothing working, blocked or waiting. Idle cards drop the timer.
+    const idle = summary.working + summary.blocked + summary.waiting === 0;
     if (bot) {
         const details = `${bot} (bot)`;
         const characters = Array.from(details);
@@ -350,7 +361,10 @@ export function buildActivity({ state, focus, privacy, startedAt, elapsedMs = 0,
         // With the default header, add the project only when the progress label shows or the state
         // line does not already say "in <workspace>". Custom headers keep their previous behavior.
         const showProject = (header ?? DEFAULT_HEADER) !== DEFAULT_HEADER || Boolean(progress) || !namesWorkspace;
-        const details = dedupeSegments([
+        // Idle with the default header: a fallback heading adds nothing, so show the project alone.
+        const projectOnly = idle && (header ?? DEFAULT_HEADER) === DEFAULT_HEADER && project !== ''
+            && (heading === FALLBACK_HEADING_AGENT || heading === FALLBACK_HEADING_IDLE);
+        const details = projectOnly ? project : dedupeSegments([
             heading, (header ?? DEFAULT_HEADER).includes('{workspace}') || !showProject ? '' : project
         ]).join(' - ');
         const characters = Array.from(details);
@@ -362,7 +376,7 @@ export function buildActivity({ state, focus, privacy, startedAt, elapsedMs = 0,
     const description = describeActivity(summary, workspaces, elapsedMs);
     const shownProgress = progress ? shortenProgress(progress) : undefined;
     activity.state = clampField(shownProgress ? `${description} · ${shownProgress}` : description);
-    if (typeof startedAt === 'number' && startedAt > 0) {
+    if (!idle && typeof startedAt === 'number' && startedAt > 0) {
         activity.timestamps = { start: Math.floor(startedAt) };
     }
     const imageOff = assets?.largeImage === '';

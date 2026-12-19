@@ -7,6 +7,7 @@
 - At `full` privacy with the default header, the project name no longer repeats in the details line when the status line already names the workspace.
 - An animated idle logo (512 × 512 WebP, 50 fps, 168 frames, 1,592,860 bytes, one 5400 ms loop) replaces the built-in Orca icon when no agent is active or the agent is unrecognised. It was 10 fps and 331,172 bytes before. The size cap is raised from 716800 to 1835008 bytes (1.75 MiB) on owner request, so the 512000-byte target is no longer met.
 - Idle card: the details no longer read `AI Agent -` and the state no longer reads `Fleet idle`. When every agent is done, the details show the project name, the state reads `Idle · agent ready` or `Idle · N agents ready`, and the elapsed timer is hidden. The stored timer is not reset.
+- Marketplace listing gets an icon, a cover, five screenshots, and a README preview. All images are rendered from sample data and are not screenshots of Discord.
 
 ## 0.1.0 — first release in this repository
 

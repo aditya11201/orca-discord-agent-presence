@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -382,4 +382,128 @@ test('OMP progress reads a 128 KiB tail that starts inside a multi-byte characte
   writeStatusFile(dir, { pane: entry })
   assert.equal(read().agent, 'omp')
   assert.equal(read().progress, undefined, 'stale markers and the cut line must not surface')
+})
+
+// Synthetic Claude Code transcript fixtures. Timestamps are ISO strings, as the OMP fixtures use.
+const at = (ms) => new Date(ms).toISOString()
+const toolUse = (time, id, name, extra = {}) => ({
+  type: 'assistant', timestamp: at(time), ...extra,
+  message: { content: [{ type: 'tool_use', id, name, input: { command: 'PRIVATE' } }] }
+})
+const toolResult = (time, id) => ({
+  type: 'user', timestamp: at(time),
+  message: { content: [{ type: 'tool_result', tool_use_id: id, content: 'PRIVATE output' }] }
+})
+const claudeEntry = (transcriptPath, overrides = {}) => ({
+  payload: { agentType: 'claude', state: 'working' },
+  receivedAt: 3000, turnStartedAt: 1500, providerSession: { transcriptPath }, ...overrides
+})
+function writeClaudeTranscript(dir, lines, name = 'claude-session.jsonl') {
+  const transcriptPath = join(dir, name)
+  writeFileSync(transcriptPath, lines.map((line) => JSON.stringify(line)).join('\n'))
+  return transcriptPath
+}
+
+test('Claude Code progress names the pending Bash tool and never surfaces transcript text', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'claude-progress-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const transcriptPath = writeClaudeTranscript(dir, [
+    { type: 'user', timestamp: at(1000), message: { content: 'PRIVATE prompt' } },
+    toolUse(1600, 'toolu_0', 'Read'),
+    toolResult(1700, 'toolu_0'),
+    { type: 'last-prompt', timestamp: at(1800), lastPrompt: 'PRIVATE last prompt' },
+    { type: 'ai-title', timestamp: at(1800), aiTitle: 'PRIVATE title' },
+    { type: 'assistant', timestamp: at(1900), message: { content: [{ type: 'text', text: 'PRIVATE reply' }] } },
+    toolUse(2000, 'toolu_1', 'Bash')
+  ])
+  writeStatusFile(dir, { pane: claudeEntry(transcriptPath) })
+  const identity = readAgentIdentities({ agentStateDir: dir }).get('pane')
+  assert.equal(identity.agent, 'claude')
+  assert.equal(identity.progress, 'Running command')
+  assert.doesNotMatch(JSON.stringify(identity), /PRIVATE/)
+})
+
+test('Claude Code progress maps each allowlisted built-in tool and nothing else', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'claude-map-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const mapping = [
+    ['Bash', 'Running command'], ['Read', 'Reading file'], ['Write', 'Editing file'],
+    ['Edit', 'Editing file'], ['Grep', 'Searching files'], ['Glob', 'Searching files']
+  ]
+  for (const [name, label] of mapping) {
+    const transcriptPath = writeClaudeTranscript(dir, [toolUse(2000, 'toolu_1', name)])
+    writeStatusFile(dir, { pane: claudeEntry(transcriptPath) })
+    assert.equal(readAgentIdentities({ agentStateDir: dir }).get('pane').progress, label, name)
+  }
+})
+
+test('Claude Code progress is undefined unless a built-in tool is pending in this turn', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'claude-undefined-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const path = join(dir, 'claude-session.jsonl')
+  const cases = {
+    'tool_use already has a tool_result': {
+      lines: [toolUse(2000, 'toolu_1', 'Bash'), toolResult(2100, 'toolu_1')]
+    },
+    'state is not working': {
+      lines: [toolUse(2000, 'toolu_1', 'Bash')], entry: { payload: { agentType: 'claude', state: 'done' } }
+    },
+    'turnStartedAt is missing': {
+      lines: [toolUse(2000, 'toolu_1', 'Bash')], entry: { turnStartedAt: undefined }
+    },
+    'transcript path is relative': {
+      lines: [toolUse(2000, 'toolu_1', 'Bash')], entry: { providerSession: { transcriptPath: 'claude-session.jsonl' } }
+    },
+    'transcript path is not .jsonl': {
+      lines: [toolUse(2000, 'toolu_1', 'Bash')], file: 'session.json'
+    },
+    'transcript is malformed JSON': {
+      raw: '{"type":"assistant","timestamp":'
+    },
+    'tool name is not allowlisted': {
+      lines: [toolUse(2000, 'toolu_1', 'WebSearch')]
+    },
+    'tool name is an MCP tool': {
+      lines: [toolUse(2000, 'toolu_1', 'mcp__github__search_code')]
+    },
+    'tool name is an Object prototype key': {
+      lines: [toolUse(2000, 'toolu_1', 'constructor')]
+    },
+    'last pending tool is an MCP tool': {
+      lines: [toolUse(2000, 'toolu_1', 'Bash'), toolUse(2100, 'toolu_2', 'mcp__x__y')]
+    },
+    'record is a sidechain': {
+      lines: [toolUse(2000, 'toolu_1', 'Bash', { isSidechain: true })]
+    },
+    'tool_use is before the turn started': {
+      lines: [toolUse(1000, 'toolu_1', 'Bash')]
+    },
+    'only last-prompt and ai-title records exist': {
+      lines: [
+        { type: 'last-prompt', timestamp: at(2000), lastPrompt: 'PRIVATE' },
+        { type: 'ai-title', timestamp: at(2000), aiTitle: 'PRIVATE' }
+      ]
+    }
+  }
+  for (const [name, spec] of Object.entries(cases)) {
+    if (spec.raw !== undefined) writeFileSync(path, spec.raw)
+    else writeClaudeTranscript(dir, spec.lines, spec.file ?? 'claude-session.jsonl')
+    const transcriptPath = spec.file ? join(dir, spec.file) : path
+    const entry = claudeEntry(transcriptPath, spec.entry ?? {})
+    writeStatusFile(dir, { pane: entry })
+    assert.equal(readAgentIdentities({ agentStateDir: dir }).get('pane').progress, undefined, name)
+  }
+})
+
+test('Claude Code progress reads a tool_use that sits in the last 128 KiB of a larger transcript', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'claude-tail-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const filler = { type: 'progress', timestamp: at(1000), data: 'a'.repeat(1000) }
+  const transcriptPath = writeClaudeTranscript(dir, [
+    ...Array.from({ length: 300 }, () => filler),
+    toolUse(2000, 'toolu_9', 'Grep')
+  ])
+  assert.ok(statSync(transcriptPath).size > 128 * 1024)
+  writeStatusFile(dir, { pane: claudeEntry(transcriptPath) })
+  assert.equal(readAgentIdentities({ agentStateDir: dir }).get('pane').progress, 'Searching files')
 })

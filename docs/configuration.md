@@ -19,9 +19,12 @@ Use **Set Header** to change the header:
 `Oh My Pi (OMP)`. It follows the same pane as the dynamic logo and remains
 available at `minimal` privacy or with artwork disabled. The default header
 shows `Idle` when no agents are running, or `AI Agent` when an agent's identity is unknown.
+When every agent is done and the project is known at `full` privacy, the details show only the project name. The default header does not add `AI Agent` or `Idle` in that case.
 Custom headers are preserved; include `{agent}` to make them agent-aware.
 
 At `full`, the default details read `OpenCode 2 - Tracing log di production`.
+When the status line already says `in <workspace>`, the default details show only
+the agent name. The project name is added when a progress label is shown.
 Directory paths and branch refs are not appended. Workspace-name hyphens and
 underscores become spaces; long details end in `...` within 64 characters.
 The workspace reported by Orca is checked every **15 seconds**, plus publish
@@ -41,8 +44,9 @@ While at least one agent is `working`, the status cycles through working labels,
 including `Vibing`, `Overthinking`, and `Hoping it compiles`, followed by the real
 fleet counts. Labels advance in 15-second phases; the plugin refreshes every 15
 seconds, so the visible change can lag by one refresh.
-When no agent is working, the status shows the actual waiting, blocked, or idle
-summary instead.
+When no agent is working, the status shows the waiting or blocked summary instead.
+When every agent is done, the status reads `Idle · agent ready` for one agent, or `Idle · N agents ready` for N agents. With no agents, it reads `No agents running`.
+The elapsed timer is hidden while every agent is done. The stored timer is kept and is not reset, so it shows again when an agent starts working, is blocked, or is waiting.
 
 These are display-only labels, not agent thoughts or a task transcript. Prompt
 text, reasoning, assistant messages, and tool output are not sent to Discord.
@@ -54,22 +58,41 @@ This uses existing local metadata and requires no additional OMP extension. The 
 `providerSession.transcriptPath` from Orca and reads only the `data.intent`
 label of a current-turn `tool_execution_start` marker in the existing JSONL.
 Only the last 128 KiB is inspected; missing, incomplete, or unreadable markers
-fall back to the normal status. Labels are sanitized and limited to 64 characters.
+fall back to the normal status. Labels are sanitized. The status line shows at
+most 40 characters: the first 37 and `...`.
 The 15-second poll and existing agent events refresh them. Old-turn labels are
 rejected, and a completed agent or session switch clears the previous label.
 `minimal` privacy never publishes progress. Intent labels can contain task or
 environment names, so use `minimal` if those should not be public.
 
+Claude Code can show the tool it is running in the same slot, for example
+`Vibing · 1/2 working · Running command`. The plugin follows the linked JSONL
+transcript (`providerSession.transcriptPath`) and reads only the last 128 KiB.
+It reads record types, timestamps, the sidechain flag, the `id` and `name` of
+`tool_use` blocks, and the `tool_use_id` of `tool_result` blocks. Prompts, tool
+input, tool output, text, and titles are never read. Only these built-in tools produce a label:
+
+| Tool | Label |
+| --- | --- |
+| `Bash` | Running command |
+| `Read` | Reading file |
+| `Write`, `Edit` | Editing file |
+| `Grep`, `Glob` | Searching files |
+
+Other tools, including MCP tools, show no label. The label applies to the last
+tool that has no result yet in the current turn. The same `full`-privacy and
+display-length rules as OMP apply.
+
 OpenCode and OpenCode 2 can show the running tool title in the
 same slot: `Vibing · 1/3 working · npm test`. The plugin follows the session id
 Orca links to the pane (`providerSession.id`) and reads only running tools'
 `metadata.title` from OpenCode's local SQLite session store (`session_part`).
-Prompts, tool input, and tool output are never copied. Titles are sanitized and limited to 64 characters. Only running tools are selected; stale rows are rejected when the turn-start and row timestamps are available.
-The same `full`-privacy and truncation rules as OMP apply.
+Prompts, tool input, and tool output are never copied. Titles are sanitized. Only running tools are selected; stale rows are rejected when the turn-start and row timestamps are available.
+The same `full`-privacy and display-length rules as OMP apply.
 
 ## Artwork and badges
 
-`largeImage` defaults to an `https://` image URL. Discord proxies and caches it, so the logos work without uploading art assets to the Discord application.
+`largeImage` defaults to an `https://` image URL: the animated idle logo at `assets/idle-logo.webp` in this repository. It shows when no agent is active or the agent is unrecognised. Discord proxies and caches it, so the logos work without uploading art assets to the Discord application.
 
 Point `clientId` at your own application and you can go back to asset keys: upload a logo under *Rich Presence → Art Assets* and set `largeImage` to its key.
 
@@ -111,7 +134,7 @@ Settings not covered by commands can be edited in the plugin's settings file. Th
 | `privacy` | `"minimal"` | See [Privacy](privacy.md) |
 | `clientId` | Built-in application ID | The Discord application to publish through |
 | `header` | `"{agent}"` | Line one; takes `{agent}`, `{workspace}`, and `{branch}`; `""` hides it |
-| `largeImage` | *(Orca logo URL)* | Asset key or `https://` image URL for the logo; `""` publishes no image |
+| `largeImage` | *(animated idle logo URL)* | Asset key or `https://` image URL for the logo; `""` publishes no image |
 | `largeText` | `"Orca"` | Tooltip when hovering the logo |
 | `dynamicAgentImage` | `true` | Follow the latest agent's logo instead of the pinned one |
 | `agentImages` | `{}` | Per-agent artwork: asset key or `https://` image URL |

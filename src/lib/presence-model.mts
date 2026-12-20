@@ -29,6 +29,11 @@ const WORKING_LABELS = [
 
 export const DEFAULT_HEADER = '{agent}'
 
+// Fallback heading texts shown when the template renders blank. buildActivity also reads them,
+// so keep them in one place.
+export const FALLBACK_HEADING_AGENT = 'AI Agent'
+export const FALLBACK_HEADING_IDLE = 'Idle'
+
 const HEADER_TOKENS = /\{(workspace|branch|agent)\}/g
 
 const SEGMENT_SEPARATOR = ' · '
@@ -41,7 +46,7 @@ export const HEADER_PRESETS: readonly string[] = [
 ]
 
 export const DEFAULT_LARGE_IMAGE =
-  'https://raw.githubusercontent.com/stablyai/orca/main/resources/app-icons/orca-blue.png'
+  'https://raw.githubusercontent.com/aditya11201/orca-discord-agent-presence/main/assets/idle-logo.webp'
 export const DEFAULT_LARGE_TEXT = 'Orca'
 
 const FALLBACK_DETAILS = 'Working in Orca'
@@ -321,7 +326,11 @@ export function describeActivity(
     parts.push(`${summary.waiting} waiting`)
   }
   if (parts.length === 0) {
-    return summary.panes > 0 ? 'Fleet idle' : 'No agents running'
+    if (summary.panes === 0) {
+      return 'No agents running'
+    }
+    const ready = summary.panes === 1 ? 'agent ready' : `${summary.panes} agents ready`
+    return `Idle${SEGMENT_SEPARATOR}${ready}`
   }
   if (summary.working > 0 && summary.activeWorktrees <= 1) {
     if (workspaces.length > 0) {
@@ -369,7 +378,8 @@ export function renderHeader(template: string, { focus, state, privacy }: Header
     .map((segment) => segment.replace(HEADER_TOKENS, (_, token: string) => values[token] ?? '').trim())
     .filter(Boolean)
     .join(SEGMENT_SEPARATOR)
-  return rendered || (trimmed === DEFAULT_HEADER && state.panes.size === 0 ? 'Idle' : 'AI Agent')
+  return rendered || (trimmed === DEFAULT_HEADER && state.panes.size === 0
+    ? FALLBACK_HEADING_IDLE : FALLBACK_HEADING_AGENT)
 }
 
 export function nextHeader(current: string): string {
@@ -419,6 +429,14 @@ export type BuildActivityInput = {
   agentImage?: { key: string; text?: string } | undefined
 }
 
+const PROGRESS_MAX_CHARACTERS = 40
+
+function shortenProgress(label: string): string {
+  const characters = Array.from(label)
+  return characters.length > PROGRESS_MAX_CHARACTERS
+    ? `${characters.slice(0, PROGRESS_MAX_CHARACTERS - 3).join('')}...` : label
+}
+
 export function buildActivity({
   state,
   focus,
@@ -442,6 +460,11 @@ export function buildActivity({
   const botLabel = bot
     ? clampField(pane?.agent ? `Bot ${bot} · ${describeAgent(pane.agent)}` : `Bot ${bot}`)
     : undefined
+  const workspaces = progress ? [] : privacy === 'full' ? describeWorkspaces(state, summary) : []
+  // Same condition under which describeActivity writes "in <workspace>" into the state line.
+  const namesWorkspace = summary.working > 0 && summary.activeWorktrees <= 1 && workspaces.length > 0
+  // Fully idle: nothing working, blocked or waiting. Idle cards drop the timer.
+  const idle = summary.working + summary.blocked + summary.waiting === 0
 
   if (bot) {
     const details = `${bot} (bot)`
@@ -452,8 +475,14 @@ export function buildActivity({
   } else if (privacy === 'full') {
     const project = basename(describeProject(focus, state).replaceAll('\\', '/'))
       .replace(/[-_]+/g, ' ').trim()
-    const details = dedupeSegments([
-      heading, (header ?? DEFAULT_HEADER).includes('{workspace}') ? '' : project
+    // With the default header, add the project only when the progress label shows or the state
+    // line does not already say "in <workspace>". Custom headers keep their previous behavior.
+    const showProject = (header ?? DEFAULT_HEADER) !== DEFAULT_HEADER || Boolean(progress) || !namesWorkspace
+    // Idle with the default header: a fallback heading adds nothing, so show the project alone.
+    const projectOnly = idle && (header ?? DEFAULT_HEADER) === DEFAULT_HEADER && project !== ''
+      && (heading === FALLBACK_HEADING_AGENT || heading === FALLBACK_HEADING_IDLE)
+    const details = projectOnly ? project : dedupeSegments([
+      heading, (header ?? DEFAULT_HEADER).includes('{workspace}') || !showProject ? '' : project
     ]).join(' - ')
     const characters = Array.from(details)
     activity.details = clampField(
@@ -463,11 +492,10 @@ export function buildActivity({
     activity.details = heading ? clampField(heading) : undefined
   }
 
-  const description = describeActivity(
-    summary, progress ? [] : privacy === 'full' ? describeWorkspaces(state, summary) : [], elapsedMs
-  )
-  activity.state = clampField(progress ? `${description} · ${progress}` : description)
-  if (typeof startedAt === 'number' && startedAt > 0) {
+  const description = describeActivity(summary, workspaces, elapsedMs)
+  const shownProgress = progress ? shortenProgress(progress) : undefined
+  activity.state = clampField(shownProgress ? `${description} · ${shownProgress}` : description)
+  if (!idle && typeof startedAt === 'number' && startedAt > 0) {
     activity.timestamps = { start: Math.floor(startedAt) }
   }
   const imageOff = assets?.largeImage === ''

@@ -19,7 +19,30 @@ Vibing · 2/5 working · 1 blocked
 
 OpenCode animation and the working badge are optional overrides.
 
-[Quick start](#quick-start) · [Features](#features) · [Privacy](#privacy) · [Configuration](#configuration) · [Troubleshooting](#troubleshooting)
+[Preview](#preview) · [Quick start](#quick-start) · [Features](#features) · [Privacy](#privacy) · [Configuration](#configuration) · [Troubleshooting](#troubleshooting)
+
+## Preview
+
+These images are illustrations rendered from the plugin's own output with sample data. They are not screenshots of Discord. Independent community plugin, not affiliated with or endorsed by Discord or Orca.
+
+![Agent Presence for Discord: title, tagline and a sample Playing card showing a project with several agents working.](assets/marketplace/cover.png)
+
+| Screenshot | Image |
+| --- | --- |
+| Idle | ![An idle Discord presence card with the project name, an Idle line and the default logo, and no timer.](assets/marketplace/screenshot-1-idle.png) |
+| Working with progress | ![A Discord Rich Presence card while Claude Code is working: project name, the progress label Running command, and an elapsed timer.](assets/marketplace/screenshot-2-working.png) |
+| Several agents | ![A Discord Rich Presence card for several agents: two working and one blocked, all in one workspace, with an elapsed timer.](assets/marketplace/screenshot-3-multi-agent.png) |
+| Privacy levels | ![Two Discord Rich Presence cards from the same state, labeled Full privacy and Minimal privacy: full shows the project and progress, minimal hides them.](assets/marketplace/screenshot-4-privacy.png) |
+| Commands | ![A plain list of the six Discord Presence commands: toggle, privacy level, header, agent logo, reconnect and connection status.](assets/marketplace/screenshot-5-commands.png) |
+
+Card text in each state (copied from the plugin's output):
+
+| State | Line 1 (details) | Line 2 (state) | Timer |
+| --- | --- | --- | --- |
+| Idle | demo project | Idle · agent ready | none |
+| Working with progress | Claude Code - demo project | In the flow · 1/1 working · Running command | 12:34 |
+| Several agents | AI Agent | In the flow · 2/3 working · 1 blocked · in demo-project | 12:34 |
+| Minimal privacy | Claude Code | In the flow · 1/1 working | 12:34 |
 
 ## Quick start
 
@@ -44,7 +67,7 @@ See [installation and updates](docs/installation.md) for version details and dev
 - **Agent presence:** follow the latest identified agent and its artwork.
 - **Fleet activity:** display working, waiting and blocked counts with rotating working labels.
 - **Workspace context:** include the focused workspace at `full` privacy.
-- **OMP progress:** optionally publish current-turn tool intent at `full` privacy.
+- **Agent progress:** optionally publish the current tool at `full` privacy for OMP, OpenCode and Claude Code.
 - **Privacy controls:** select `minimal`, `full` or `off`.
 - **Custom artwork:** configure agent images and an optional working badge.
 - **Elapsed time:** persist the timer across worker and agent changes. It may also survive an Orca restart, so it is not a reliable measure of the current app session.
@@ -57,12 +80,14 @@ This table describes built-in mappings, not a live-tested provider support guara
 | --- | --- | --- |
 | Oh My Pi (OMP) | Animated custom image | Intent label |
 | OpenCode / OpenCode 2 | Upstream image | Tool title |
-| Claude Code | Custom image | — |
+| Claude Code | Custom image | Tool label (Bash, Read, Edit, Write, Grep, Glob) |
 | OpenClaude | Upstream image | — |
 | Antigravity | Custom image | — |
 | Other identified agents | Fallback | — |
 
 Structured Orca chat and bot identities are resolved through the Orca CLI. A selected bot can display its name at `full` privacy. Provider progress depends on available local metadata and falls back to ordinary activity when unavailable.
+
+Progress labels on the card are cut to 40 characters. A longer label ends in `...`.
 
 ## Privacy
 

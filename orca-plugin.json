@@ -4,7 +4,7 @@
   "execution": "trusted-worker",
   "id": "discord-presence",
   "name": "Agent Presence for Discord",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shows what your Orca agent fleet is doing on your Discord profile via local Rich Presence IPC, with privacy levels.",
   "author": {
     "name": "aditya11201",
@@ -13,6 +13,33 @@
   "repository": "https://github.com/aditya11201/orca-discord-agent-presence",
   "homepage": "https://github.com/aditya11201/orca-discord-agent-presence",
   "license": "MIT",
+  "icon": "assets/marketplace/icon.png",
+  "cover": {
+    "path": "assets/marketplace/cover.png",
+    "alt": "Agent Presence for Discord title, a short tagline, and a sample Playing card showing a project with several agents working."
+  },
+  "screenshots": [
+    {
+      "path": "assets/marketplace/screenshot-1-idle.png",
+      "alt": "An idle Discord presence card with the project name, an Idle line and the default logo, and no timer."
+    },
+    {
+      "path": "assets/marketplace/screenshot-2-working.png",
+      "alt": "A Discord Rich Presence card while Claude Code is working: project name, the progress label Running command, and an elapsed timer."
+    },
+    {
+      "path": "assets/marketplace/screenshot-3-multi-agent.png",
+      "alt": "A Discord Rich Presence card for several agents: two working and one blocked, all in one workspace, with an elapsed timer."
+    },
+    {
+      "path": "assets/marketplace/screenshot-4-privacy.png",
+      "alt": "Two Discord Rich Presence cards from the same state, labeled Full privacy and Minimal privacy: full shows the project and progress, minimal hides them."
+    },
+    {
+      "path": "assets/marketplace/screenshot-5-commands.png",
+      "alt": "A plain list of the six Discord Presence commands: toggle, privacy level, header, agent logo, reconnect and connection status."
+    }
+  ],
   "engines": {
     "orca": ">=1.4.246"
   },
